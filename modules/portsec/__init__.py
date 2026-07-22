@@ -1,0 +1,1 @@
+"""Port security indicator module."""

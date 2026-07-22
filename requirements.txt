@@ -1,0 +1,5 @@
+click>=8.1
+scapy>=2.5
+pyroute2>=0.7
+rich>=13.0
+requests>=2.31

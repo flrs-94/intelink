@@ -7,7 +7,7 @@ Each module encapsulates a single network probe, exposes a typed result dataclas
 
 ```
 ┌─────────────────────────────────────────────┐
-│                  cli/main.py                │
+│                  src/main.rs                │
 │  intellink scan | vlan | dhcp | lldp | …    │
 └──────────┬──────────────────────────────────┘
            │ orchestrates
@@ -19,7 +19,7 @@ Each module encapsulates a single network probe, exposes a typed result dataclas
            │ uses
     ┌──────▼──────────────────────────────────┐
     │              Core Layer                 │
-    │  config  logger  output                 │
+    │  config  output (serde JSON)             │
     └─────────────────────────────────────────┘
 ```
 
@@ -27,14 +27,10 @@ Each module encapsulates a single network probe, exposes a typed result dataclas
 
 Every module follows the same pattern:
 
-```python
-class XAnalyzer:
-    def __init__(self, iface: str) -> None: ...
-    def run(self, **kwargs) -> XResult: ...
-
-@dataclass
-class XResult:
-    def to_dict(self) -> dict: ...
+```rust
+pub fn run(iface: &str) -> Result;
+#[derive(Serialize)]
+pub struct Result { /* module-specific fields */ }
 ```
 
 This ensures:
@@ -46,13 +42,13 @@ This ensures:
 
 ```
 Cable plug-in
-  └─ InterfaceAnalyzer.analyze()    – link-up check
-  └─ VLANDetector.run()             – capture frames
-  └─ DHCPAnalyzer.run()             – send Discover, capture Offer/ACK
-  └─ LLDPParser.run()               – capture LLDP/CDP frames
-  └─ ARPScanner.run()               – active ARP probe
-  └─ HostDiscovery.run()            – passive + active host enumeration
-  └─ PortSecDetector.evaluate()     – heuristic scoring
+  └─ interface::analyze()           – link-up check and sysfs statistics
+  └─ vlan::run()                    – frame/tag analysis
+  └─ dhcp::run()                    – DHCP result model
+  └─ lldp::parse()                  – LLDP TLV decoding
+  └─ arp::run()                     – ARP result model
+  └─ discovery::run()               – host discovery result model
+  └─ portsec::evaluate()            – heuristic scoring
   └─ CLI output / JSON export
 ```
 
@@ -63,7 +59,7 @@ using `threading.Thread`, posting results back to the GTK main loop via `GLib.id
 
 ## Configuration
 
-All tuneable constants are in `core/config.py`.
+All tuneable constants are exposed by `src/lib.rs::config`.
 They can be overridden via environment variables (see README).
 
 ## Snap Confinement

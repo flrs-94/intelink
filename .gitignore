@@ -1,5 +1,7 @@
 __pycache__/
 *.py[cod]
+.cargo/
+target/
 *$py.class
 *.so
 .Python

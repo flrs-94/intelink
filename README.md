@@ -19,14 +19,15 @@ On startup (or manual invocation) it runs a pipeline of network probes and outpu
 
 ## Requirements
 
-- Python ≥ 3.10
+- Rust 1.74 or newer (edition 2021)
 - Linux (requires raw socket access – run as root or with `CAP_NET_RAW`)
 - `libpcap` / `python3-pcap` for Scapy packet capture
 
 ## Installation
 
 ```bash
-pip install -e .
+cargo build --release
+sudo ./target/release/intellink scan -i eth0
 ```
 
 For GUI support:
@@ -70,27 +71,18 @@ sudo intellink-gui
 
 ```
 intellink/
-├── core/           – config, logger, output helpers
-├── modules/
-│   ├── vlan/       – 802.1Q VLAN detector
-│   ├── dhcp/       – DHCP analyser
-│   ├── lldp/       – LLDP/CDP parser
-│   ├── arp/        – ARP scanner
-│   ├── portsec/    – port-security heuristic
-│   ├── interface/  – interface status
-│   └── discovery/  – host discovery
-├── cli/            – Click CLI entry point
-├── gui/            – optional GTK dashboard
+├── src/main.rs     – clap CLI entry point
+├── src/lib.rs      – typed analysis modules and parsers
 ├── snap/           – Snapcraft configuration
-├── docs/           – documentation
-└── tests/          – pytest unit + integration tests
+└── docs/           – documentation
 ```
 
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest tests/
+cargo fmt --check
+cargo test
+cargo build --release
 ```
 
 ## Environment Variables
